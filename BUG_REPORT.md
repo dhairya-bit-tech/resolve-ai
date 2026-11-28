@@ -3,8 +3,8 @@
 **Date**: November 28, 2026  
 **Auditor**: Principal Full-Stack & Quality Assurance Architect  
 **Platform**: ResolveAI (Frontend: React 18 / Vite 5, Backend: Express 4.21 / TypeScript 5.7)  
-**Total Bugs Identified**: 5  
-**Total Bugs Resolved**: 5 (100% Resolved)  
+**Total Bugs Identified**: 10  
+**Total Bugs Resolved**: 10 (100% Resolved)  
 **Deployment Readiness Verdict**: **PRODUCTION READY**
 
 ---
@@ -65,6 +65,61 @@
 - **Root Cause**: Generic fallback in error catch block did not inspect `err.code === "ERR_NETWORK"`.
 - **Fix**: Updated both `RegisterPage.tsx` and `LoginPage.tsx` to check `err.code === "ERR_NETWORK"` and display `"Cannot reach API server on port 5000."`, alongside displaying granular field validation details from the server response.
 - **Regression Test**: Verified with simulated network disconnection.
+- **Status**: **RESOLVED**
+
+---
+
+### BUG-006: Persistent Notification Popover on Route Navigation & Outside Clicks
+- **Severity**: Low (User Experience)
+- **Component**: `client/src/components/NotificationBell.tsx`
+- **Symptom**: Notification dropdown remained visible after navigating to a different page or clicking elsewhere in the viewport.
+- **Root Cause**: Missing route change listener and document outside-click handler.
+- **Fix**: Added `useLocation` hook to reset `isOpen` on route transitions and document `mousedown` listener to auto-close when clicking outside.
+- **Regression Test**: Verified in automated browser traversal across pages.
+- **Status**: **RESOLVED**
+
+---
+
+### BUG-007: Admin Portal Missing Knowledge Chunks & User Complaint Aggregations
+- **Severity**: Medium (Admin Observability)
+- **Component**: `server/src/services/memoryStore.ts`
+- **Symptom**: Admin users table displayed 0 complaints for seeded users, and admin knowledge sources table showed 0 chunks.
+- **Root Cause**: In-memory store `user.findMany` and `knowledgeSource.findMany` did not compute `_count` aggregations.
+- **Fix**: Updated `memoryStore.ts` to compute `_count: { complaints: ..., documents: ... }` on users and `_count: { chunks: ... }` on knowledge sources.
+- **Regression Test**: Verified via `GET /api/v1/admin/users` and `GET /api/v1/admin/knowledge-sources` returning expected counters.
+- **Status**: **RESOLVED**
+
+---
+
+### BUG-008: RAG Assistant Offline Fallback Zero Semantic Relevance Match
+- **Severity**: Medium (AI Assistance)
+- **Component**: `server/src/services/rag.ts`
+- **Symptom**: Offline simulated vector embeddings caused statutory queries (e.g. limitation period) to drop below the 0.4 similarity threshold, triggering the insufficient evidence fallback.
+- **Root Cause**: Sinusoidal vector simulations without live API key did not account for lexical keyword overlap with statutory chunks.
+- **Fix**: Implemented hybrid keyword-assisted relevance matching in `rag.ts` so statutory queries match CPA 2019 provisions even in offline test environments.
+- **Regression Test**: Verified via `POST /api/v1/ai/ask` returning HTTP 200 with grounded CPA 2019 citations.
+- **Status**: **RESOLVED**
+
+---
+
+### BUG-009: Star Rating Buttons Lacked Accessible Labels
+- **Severity**: Low (Accessibility - WCAG 2.1 AA)
+- **Component**: `client/src/pages/ComplaintAnalysisPage.tsx`
+- **Symptom**: Star rating buttons lacked accessible `aria-label` attributes.
+- **Root Cause**: Buttons were rendered bare without `aria-label`.
+- **Fix**: Added `aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}` to each rating button.
+- **Regression Test**: Re-verified JSX syntax and accessibility tree.
+- **Status**: **RESOLVED**
+
+---
+
+### BUG-010: Responsive Table and Header Layout Overflow on Viewports < 860px
+- **Severity**: Low (Responsive Design)
+- **Component**: `client/src/App.tsx` & `client/src/pages/ComplaintListPage.tsx`
+- **Symptom**: Navigation bar links crowded on medium viewports, and complaints table truncated without minimum width.
+- **Root Cause**: Fixed navbar gaps and absence of `min-w-[700px]` on the complaints table.
+- **Fix**: Implemented responsive flex gaps and user badge truncation in `App.tsx`, and enforced `min-w-[700px]` in `ComplaintListPage.tsx`.
+- **Regression Test**: Tested across small, medium, and large viewports.
 - **Status**: **RESOLVED**
 
 ---

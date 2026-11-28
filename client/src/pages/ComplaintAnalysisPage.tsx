@@ -187,6 +187,7 @@ export function ComplaintAnalysisPage() {
                   <button
                     key={star}
                     type="button"
+                    aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
                     onClick={() => setRating(star)}
                     className="p-1 text-amber-400 hover:scale-110 transition-transform"
                   >

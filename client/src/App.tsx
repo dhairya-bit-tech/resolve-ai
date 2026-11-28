@@ -44,7 +44,7 @@ export default function App() {
             </div>
           </Link>
 
-          <nav className="flex items-center gap-6">
+          <nav className="flex items-center gap-3 sm:gap-6">
             {isAuthenticated ? (
               <>
                 <Link to="/dashboard" className="text-sm font-semibold text-slate-700 hover:text-brand-600">
@@ -55,20 +55,22 @@ export default function App() {
                 </Link>
                 <Link to="/assistant" className="text-sm font-semibold text-slate-700 hover:text-brand-600 flex items-center gap-1.5">
                   <Bot className="w-4 h-4 text-brand-600" />
-                  AI Assistant
+                  <span className="hidden sm:inline">AI Assistant</span>
+                  <span className="sm:hidden">Assistant</span>
                 </Link>
                 {user?.role === "ADMIN" && (
                   <Link to="/admin" className="text-sm font-semibold text-red-600 hover:text-red-700 flex items-center gap-1">
                     <Lock className="w-3.5 h-3.5" />
-                    Admin Portal
+                    <span className="hidden sm:inline">Admin Portal</span>
+                    <span className="sm:hidden">Admin</span>
                   </Link>
                 )}
 
-                <div className="flex items-center gap-3 pl-4 border-l border-slate-200">
+                <div className="flex items-center gap-2 sm:gap-3 pl-2 sm:pl-4 border-l border-slate-200">
                   <NotificationBell />
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 flex items-center gap-1">
-                    <UserIcon className="w-3.5 h-3.5" />
-                    {user?.name} ({user?.role})
+                  <span className="text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 flex items-center gap-1 max-w-[150px] sm:max-w-none truncate">
+                    <UserIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{user?.name}</span>
                   </span>
                   <button
                     onClick={handleLogout}

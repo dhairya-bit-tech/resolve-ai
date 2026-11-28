@@ -1,11 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 import { Bell, Check, FileCheck, AlertCircle, Clock } from "lucide-react";
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
   const queryClient = useQueryClient();
+
+  // Close notifications popover on route navigation
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
+
+  // Close popover when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen]);
 
   const { data } = useQuery({
     queryKey: ["notifications"],
@@ -38,7 +61,7 @@ export function NotificationBell() {
   const unreadCount = data?.unreadCount || 0;
 
   return (
-    <div className="relative">
+    <div className="relative" ref={containerRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-slate-100 transition-colors"

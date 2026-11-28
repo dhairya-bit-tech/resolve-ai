@@ -20,7 +20,7 @@ export class LetterService {
         name: complaint.companyName,
         address: "Registered Corporate Office / Nodal Grievance Redressal Officer",
       },
-      subject: `FORMAL NOTICE OF DEFECTIVE GOODS & DEFICIENCY IN SERVICE UNDER CONSUMER PROTECTION ACT, 2019 — INVOICE: ${complaint.productName || "TRANSACTION"}`,
+      subject: `FORMAL NOTICE OF DEFECTIVE GOODS & DEFICIENCY IN SERVICE UNDER CONSUMER PROTECTION ACT, 2019 — RE: ${complaint.productName || "TRANSACTION"}`,
       purchaseDetails: `Product/Service: ${complaint.productName || "Specified item"} | Amount: INR ${complaint.purchaseAmount || "N/A"} | Purchase Date: ${complaint.purchaseDate ? new Date(complaint.purchaseDate).toLocaleDateString() : "As per attached invoice"}`,
       chronologyOfEvents: [
         `1. On ${complaint.purchaseDate ? new Date(complaint.purchaseDate).toLocaleDateString() : "the purchase date"}, the consumer purchased ${complaint.productName || "the specified item"} for consideration of INR ${complaint.purchaseAmount || ""}.`,

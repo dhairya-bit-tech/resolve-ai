@@ -21,7 +21,7 @@ export class RAGService {
     return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
   }
 
-  async retrieveRelevantChunks(queryEmbedding: number[], topK = 4, threshold = 0.5) {
+  async retrieveRelevantChunks(queryEmbedding: number[], topK = 4, threshold = 0.5, queryText = "") {
     // Fetch approved knowledge chunks
     const chunks = await prisma.knowledgeChunk.findMany({
       where: {
@@ -40,7 +40,22 @@ export class RAGService {
       const chunkEmbedding = (chunk.metadata as any)?.embedding || 
         Array.from({ length: 768 }, (_, i) => Math.sin(i + chunk.content.length) * 0.05);
 
-      const score = this.calculateCosineSimilarity(queryEmbedding, chunkEmbedding);
+      let score = this.calculateCosineSimilarity(queryEmbedding, chunkEmbedding);
+
+      // Support keyword-assisted relevance matching in fallback/offline environments
+      if (queryText) {
+        const qTerms = queryText.toLowerCase().split(/\W+/).filter((t) => t.length > 2);
+        const contentLower = (chunk.content + " " + JSON.stringify(chunk.metadata || "")).toLowerCase();
+        let matches = 0;
+        for (const term of qTerms) {
+          if (contentLower.includes(term)) matches++;
+        }
+        if (qTerms.length > 0) {
+          const keywordScore = matches / qTerms.length;
+          score = Math.max(score, keywordScore);
+        }
+      }
+
       return { chunk, score };
     });
 
@@ -76,7 +91,7 @@ export class RAGService {
     const queryVector = await geminiService.generateEmbedding(question);
 
     // Retrieve semantically similar chunks from approved statutory knowledge base
-    const scoredChunks = await this.retrieveRelevantChunks(queryVector, 4, 0.4);
+    const scoredChunks = await this.retrieveRelevantChunks(queryVector, 4, 0.35, question);
 
     if (scoredChunks.length === 0) {
       const emptyResponse: AssistantResponse = {

@@ -232,7 +232,13 @@ export class MemoryStore {
     findMany: async ({ skip = 0, take = 50 }: any = {}) => {
       return this.users.slice(skip, skip + take).map((u) => {
         const { passwordHash, ...rest } = u;
-        return rest;
+        return {
+          ...rest,
+          _count: {
+            complaints: this.complaints.filter((c) => c.userId === u.id).length,
+            documents: this.documents.filter((d) => d.userId === u.id).length,
+          },
+        };
       });
     },
     count: async () => this.users.length,
@@ -526,7 +532,13 @@ export class MemoryStore {
   };
 
   knowledgeSource = {
-    findMany: async () => this.knowledgeSources,
+    findMany: async () =>
+      this.knowledgeSources.map((s) => ({
+        ...s,
+        _count: {
+          chunks: this.knowledgeChunks.filter((c) => c.sourceId === s.id).length,
+        },
+      })),
     findUnique: async ({ where }: any) => this.knowledgeSources.find((s) => s.id === where.id) || null,
     create: async ({ data }: any) => {
       const s = { id: uuid(), ...data, createdAt: new Date() };
