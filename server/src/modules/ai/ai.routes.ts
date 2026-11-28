@@ -1,0 +1,23 @@
+import { Router } from "express";
+import { aiController } from "./ai.controller";
+import { authenticate } from "../../middleware/auth";
+import rateLimit from "express-rate-limit";
+
+export const aiRouter = Router();
+
+aiRouter.use(authenticate);
+
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: {
+    success: false,
+    error: {
+      code: "AI_RATE_LIMITED",
+      message: "AI service rate limit reached. Please wait a few moments before requesting another analysis.",
+    },
+  },
+});
+
+aiRouter.post("/complaints/:id/analyze", aiLimiter, aiController.analyzeComplaint);
+aiRouter.post("/feedback", aiController.submitFeedback);

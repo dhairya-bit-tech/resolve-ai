@@ -1,0 +1,30 @@
+{
+  "name": "resolve-ai",
+  "version": "1.0.0",
+  "description": "ResolveAI – AI-Powered Consumer Dispute Resolution Platform",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "server",
+    "client",
+    "workers"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:worker\" \"npm run dev:client\"",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "dev:worker": "npm --workspace=workers run dev",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=server run build && npm --workspace=workers run build && npm --workspace=client run build",
+    "typecheck": "npm --workspace=packages/shared run typecheck && npm --workspace=server run typecheck && npm --workspace=workers run typecheck && npm --workspace=client run typecheck",
+    "test": "npm run test --workspaces --if-present",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev",
+    "prisma:seed": "npx ts-node prisma/seed.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prisma": "^6.4.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  }
+}
