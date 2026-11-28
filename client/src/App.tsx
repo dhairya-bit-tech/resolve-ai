@@ -14,6 +14,7 @@ import { AssistantPage } from "./pages/AssistantPage";
 import { LetterEditorPage } from "./pages/LetterEditorPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { NotificationBell } from "./components/NotificationBell";
+import { ScrollToTop } from "./components/ScrollToTop";
 import { Shield, FileText, CheckCircle2, Bot, ArrowRight, LogOut, User as UserIcon, Lock } from "lucide-react";
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col font-sans">
+      <ScrollToTop />
       {/* Top Header */}
       <header className="border-b border-slate-200 bg-white sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">

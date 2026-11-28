@@ -31,6 +31,7 @@ export class MemoryStore {
     const consumerPass = bcrypt.hashSync("Consumer@12345", salt);
     const adminPass = bcrypt.hashSync("Admin@12345", salt);
     const reviewerPass = bcrypt.hashSync("Reviewer@12345", salt);
+    const resolveAiPass = bcrypt.hashSync("ResolveAI@2026", salt);
 
     const consumerId = "11111111-1111-1111-1111-111111111111";
     const adminId = "22222222-2222-2222-2222-222222222222";
@@ -48,6 +49,16 @@ export class MemoryStore {
         updatedAt: new Date(),
       },
       {
+        id: "11111111-1111-1111-1111-111111111112",
+        name: "Rajesh Kumar",
+        email: "consumer@example.com",
+        passwordHash: resolveAiPass,
+        role: "CONSUMER",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
         id: adminId,
         name: "Admin Supervisor",
         email: "admin@resolve-ai.internal",
@@ -58,10 +69,30 @@ export class MemoryStore {
         updatedAt: new Date(),
       },
       {
+        id: "22222222-2222-2222-2222-222222222223",
+        name: "Super Admin",
+        email: "admin@resolveai.in",
+        passwordHash: resolveAiPass,
+        role: "ADMIN",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
         id: reviewerId,
         name: "Support Reviewer",
         email: "reviewer@resolve-ai.internal",
         passwordHash: reviewerPass,
+        role: "SUPPORT_REVIEWER",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "33333333-3333-3333-3333-333333333334",
+        name: "Staff Reviewer",
+        email: "reviewer@resolveai.in",
+        passwordHash: resolveAiPass,
         role: "SUPPORT_REVIEWER",
         emailVerified: true,
         createdAt: new Date(),
