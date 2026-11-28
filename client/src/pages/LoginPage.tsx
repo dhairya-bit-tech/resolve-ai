@@ -19,7 +19,12 @@ export function LoginPage() {
       await login(email, password);
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || "Invalid email or password");
+      const errMsg =
+        err.response?.data?.error?.details?.[0]?.message ||
+        err.response?.data?.error?.message ||
+        (err.code === "ERR_NETWORK" ? "Cannot reach API server on port 5000." : err.message) ||
+        "Invalid email or password";
+      setError(errMsg);
     } finally {
       setLoading(false);
     }
