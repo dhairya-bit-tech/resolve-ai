@@ -3,6 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
+import path from "path";
+import fs from "fs";
 import { config } from "./config";
 import { errorHandler } from "./middleware/errorHandler";
 import { authRouter } from "./modules/auth/auth.routes";
@@ -65,6 +67,18 @@ export function createApp(): express.Application {
   app.use(`${config.apiPrefix}/admin`, adminRouter);
   app.use(`${config.apiPrefix}/notifications`, notificationRouter);
   app.use(`${config.apiPrefix}/reminders`, reminderRouter);
+
+  // Production Single-Port Unified Hosting: serve client SPA build
+  const clientDistPath = path.resolve(__dirname, "../../client/dist");
+  if (fs.existsSync(clientDistPath)) {
+    app.use(express.static(clientDistPath));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api") || req.path.startsWith("/health") || req.path.startsWith("/ready")) {
+        return next();
+      }
+      res.sendFile(path.join(clientDistPath, "index.html"));
+    });
+  }
 
   // Central Error Handler
   app.use(errorHandler);
