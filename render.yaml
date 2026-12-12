@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: resolve-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --workspace=packages/shared run build && npm --workspace=client run build && npm --workspace=server run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false

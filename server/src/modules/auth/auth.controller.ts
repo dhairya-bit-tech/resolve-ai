@@ -3,10 +3,11 @@ import { authService } from "./auth.service";
 import { RegisterSchema, LoginSchema } from "@resolve-ai/shared";
 
 export class AuthController {
-  private setRefreshCookie(res: Response, token: string) {
+  private setRefreshCookie(req: Request, res: Response, token: string) {
+    const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
     res.cookie("refreshToken", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
@@ -17,7 +18,7 @@ export class AuthController {
       const validated = RegisterSchema.parse(req.body);
       const result = await authService.register(validated);
 
-      this.setRefreshCookie(res, result.tokens.rawRefreshToken);
+      this.setRefreshCookie(req, res, result.tokens.rawRefreshToken);
       res.status(201).json({
         success: true,
         message: "User registered successfully",
@@ -36,7 +37,7 @@ export class AuthController {
       const validated = LoginSchema.parse(req.body);
       const result = await authService.login(validated);
 
-      this.setRefreshCookie(res, result.tokens.rawRefreshToken);
+      this.setRefreshCookie(req, res, result.tokens.rawRefreshToken);
       res.status(200).json({
         success: true,
         message: "Login successful",
@@ -55,7 +56,7 @@ export class AuthController {
       const rawToken = req.cookies.refreshToken;
       const result = await authService.refreshToken(rawToken);
 
-      this.setRefreshCookie(res, result.tokens.rawRefreshToken);
+      this.setRefreshCookie(req, res, result.tokens.rawRefreshToken);
       res.status(200).json({
         success: true,
         data: {

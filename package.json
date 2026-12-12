@@ -15,6 +15,7 @@
     "dev:client": "npm --workspace=client run dev",
     "dev:worker": "npm --workspace=workers run dev",
     "build": "npm --workspace=packages/shared run build && npm --workspace=server run build && npm --workspace=workers run build && npm --workspace=client run build",
+    "start": "node server/dist/server.js",
     "typecheck": "npm --workspace=packages/shared run typecheck && npm --workspace=server run typecheck && npm --workspace=workers run typecheck && npm --workspace=client run typecheck",
     "test": "npm run test --workspaces --if-present",
     "prisma:generate": "npx prisma generate",

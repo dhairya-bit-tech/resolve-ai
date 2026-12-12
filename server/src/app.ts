@@ -19,12 +19,31 @@ import { reminderRouter } from "./modules/reminders/reminder.routes";
 
 export function createApp(): express.Application {
   const app = express();
+  app.set("trust proxy", 1);
+
+  const allowedOrigins = config.corsOrigin
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const localOrigin = `http://localhost:${config.port}`;
+  if (!allowedOrigins.includes(localOrigin)) {
+    allowedOrigins.push(localOrigin);
+  }
 
   // Basic security and parsing middleware
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          upgradeInsecureRequests: null,
+        },
+      },
+    })
+  );
   app.use(
     cors({
-      origin: config.corsOrigin,
+      origin: allowedOrigins,
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],
