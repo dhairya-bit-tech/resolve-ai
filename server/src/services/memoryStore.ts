@@ -1,8 +1,29 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 
 // Helper for generating UUIDs
 const uuid = () => crypto.randomUUID();
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+const STORE_COLLECTIONS = [
+  "users",
+  "refreshTokens",
+  "complaints",
+  "complaintEvents",
+  "documents",
+  "documentExtractions",
+  "aiGenerations",
+  "aiFeedbacks",
+  "complaintDraftVersions",
+  "knowledgeSources",
+  "knowledgeChunks",
+  "conversations",
+  "chatMessages",
+  "notifications",
+  "reminders",
+  "auditLogs",
+] as const;
 
 export class MemoryStore {
   users: any[] = [];
@@ -22,8 +43,47 @@ export class MemoryStore {
   reminders: any[] = [];
   auditLogs: any[] = [];
 
+  private readonly storePath = path.resolve(__dirname, "../../data/store.json");
+  private readonly persistEnabled = !process.env.VITEST && process.env.NODE_ENV !== "test";
+
   constructor() {
-    this.seed();
+    if (!this.loadFromDisk()) {
+      this.seed();
+      this.saveToDisk();
+    }
+  }
+
+  private loadFromDisk(): boolean {
+    if (!this.persistEnabled || !fs.existsSync(this.storePath)) return false;
+    try {
+      const raw = fs.readFileSync(this.storePath, "utf-8");
+      const parsed = JSON.parse(raw, (_key, value) =>
+        typeof value === "string" && ISO_DATE_RE.test(value) ? new Date(value) : value
+      );
+      for (const key of STORE_COLLECTIONS) {
+        if (Array.isArray(parsed[key])) {
+          (this as any)[key] = parsed[key];
+        }
+      }
+      return this.users.length > 0;
+    } catch (err) {
+      console.warn("[MemoryStore] Failed to load persisted state, re-seeding:", (err as Error).message);
+      return false;
+    }
+  }
+
+  saveToDisk(): void {
+    if (!this.persistEnabled) return;
+    try {
+      fs.mkdirSync(path.dirname(this.storePath), { recursive: true });
+      const snapshot: Record<string, any[]> = {};
+      for (const key of STORE_COLLECTIONS) {
+        snapshot[key] = (this as any)[key];
+      }
+      fs.writeFileSync(this.storePath, JSON.stringify(snapshot, null, 2), "utf-8");
+    } catch (err) {
+      console.warn("[MemoryStore] Failed to persist state:", (err as Error).message);
+    }
   }
 
   private seed() {

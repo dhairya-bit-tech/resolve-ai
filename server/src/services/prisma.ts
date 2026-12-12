@@ -28,6 +28,8 @@ async function checkPostgres() {
   return isPostgresAvailable;
 }
 
+const MUTATION_METHODS = new Set(["create", "update", "updateMany", "delete", "upsert"]);
+
 export const prisma = new Proxy(rawPrisma, {
   get(target, prop, receiver) {
     if (prop === "$transaction") {
@@ -39,12 +41,16 @@ export const prisma = new Proxy(rawPrisma, {
           } catch (e: any) {
             if (e?.code === "P1001" || e?.message?.includes("Can't reach database server")) {
               isPostgresAvailable = false;
-              return await (memoryStore as any).$transaction(arg);
+              const result = await (memoryStore as any).$transaction(arg);
+              memoryStore.saveToDisk();
+              return result;
             }
             throw e;
           }
         }
-        return await (memoryStore as any).$transaction(arg);
+        const result = await (memoryStore as any).$transaction(arg);
+        memoryStore.saveToDisk();
+        return result;
       };
     }
 
@@ -61,14 +67,18 @@ export const prisma = new Proxy(rawPrisma, {
                 if (err?.code === "P1001" || err?.message?.includes("Can't reach database server")) {
                   isPostgresAvailable = false;
                   if (typeof memoryModel[method] === "function") {
-                    return await memoryModel[method](...args);
+                    const res = await memoryModel[method](...args);
+                    if (MUTATION_METHODS.has(String(method))) memoryStore.saveToDisk();
+                    return res;
                   }
                 }
                 throw err;
               }
             }
             if (typeof memoryModel[method] === "function") {
-              return await memoryModel[method](...args);
+              const res = await memoryModel[method](...args);
+              if (MUTATION_METHODS.has(String(method))) memoryStore.saveToDisk();
+              return res;
             }
             return null;
           };
