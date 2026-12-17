@@ -4,6 +4,15 @@ ResolveAI is a production-grade full-stack consumer dispute assistance and resol
 
 ---
 
+## 🌐 Live Demo
+
+- **Live Web Application**: https://resolveai-india-app.netlify.app
+- **Live API Base**: https://resolveai-india-app.netlify.app/api/v1
+- **Health Check**: https://resolveai-india-app.netlify.app/health
+- **Quick Demo Access**: Open the `/login` page and use the **1-Click Demo Login** buttons (Consumer, Admin, or Reviewer) to explore complaint workflows, AI gap analysis, legal notice generation, and the CPA 2019 RAG assistant.
+
+---
+
 ## 🏗️ Architecture & Technology Stack
 
 - **Monorepo Layout**:
