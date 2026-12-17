@@ -1,0 +1,31 @@
+[build]
+  command = "npm --workspace=packages/shared run build && npm --workspace=client run build"
+  publish = "client/dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["@prisma/client"]
+
+[[redirects]]
+  force = true
+  from = "/api/*"
+  status = 200
+  to = "/.netlify/functions/api/:splat"
+
+[[redirects]]
+  force = true
+  from = "/health"
+  status = 200
+  to = "/.netlify/functions/api/health"
+
+[[redirects]]
+  force = true
+  from = "/ready"
+  status = 200
+  to = "/.netlify/functions/api/ready"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -10,6 +10,12 @@ ragRouter.use(authenticate);
 const assistantLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: 40,
+  validate: { ip: false },
+  keyGenerator: (req) =>
+    req.ip ||
+    (req.headers["x-nf-client-connection-ip"] as string) ||
+    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+    "global",
   message: {
     success: false,
     error: {

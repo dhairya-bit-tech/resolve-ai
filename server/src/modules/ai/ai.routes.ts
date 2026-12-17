@@ -10,6 +10,12 @@ aiRouter.use(authenticate);
 const aiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
+  validate: { ip: false },
+  keyGenerator: (req) =>
+    req.ip ||
+    (req.headers["x-nf-client-connection-ip"] as string) ||
+    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+    "global",
   message: {
     success: false,
     error: {

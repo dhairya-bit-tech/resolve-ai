@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 // Helper for generating UUIDs
@@ -43,7 +44,10 @@ export class MemoryStore {
   reminders: any[] = [];
   auditLogs: any[] = [];
 
-  private readonly storePath = path.resolve(__dirname, "../../data/store.json");
+  private readonly isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  private readonly storePath = this.isServerless
+    ? path.join(os.tmpdir(), "resolveai-store.json")
+    : path.resolve(__dirname, "../../data/store.json");
   private readonly persistEnabled = !process.env.VITEST && process.env.NODE_ENV !== "test";
 
   constructor() {
@@ -218,23 +222,43 @@ export class MemoryStore {
       }
     );
 
-    // Seed Sample Complaint
+    // Seed Sample Complaint for primary consumer and demo consumer
     const sampleComplaintId = "44444444-4444-4444-4444-444444444444";
-    this.complaints.push({
-      id: sampleComplaintId,
-      userId: consumerId,
-      title: "Smartphone Display Flickering & Service Center Refusal",
-      description: "Screen began flickering violently 2 weeks after delivery. Authorized service center claimed liquid damage without diagnostic inspection. No moisture exposure occurred.",
-      category: "ELECTRONICS_AND_APPLIANCES",
-      companyName: "MobileTech India Retail Ltd",
-      purchaseDate: new Date("2026-01-15"),
-      purchaseAmount: 24999.0,
-      productName: "MegaPhone Pro 5G",
-      status: "SUBMITTED",
-      priority: "HIGH",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    const demoComplaintId = "55555555-5555-5555-5555-555555555555";
+    const demoConsumerId = "11111111-1111-1111-1111-111111111112";
+
+    this.complaints.push(
+      {
+        id: sampleComplaintId,
+        userId: consumerId,
+        title: "Smartphone Display Flickering & Service Center Refusal",
+        description: "Screen began flickering violently 2 weeks after delivery. Authorized service center claimed liquid damage without diagnostic inspection. No moisture exposure occurred.",
+        category: "ELECTRONICS_AND_APPLIANCES",
+        companyName: "MobileTech India Retail Ltd",
+        purchaseDate: new Date("2026-01-15"),
+        purchaseAmount: 24999.0,
+        productName: "MegaPhone Pro 5G",
+        status: "SUBMITTED",
+        priority: "HIGH",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: demoComplaintId,
+        userId: demoConsumerId,
+        title: "Smart TV Panel Dead Pixels & Warranty Denial",
+        description: "4K QLED TV developed vertical green lines within 3 months of purchase. Brand technician confirmed panel defect verbally, but support later closed the ticket citing physical stress without evidence.",
+        category: "ELECTRONICS_AND_APPLIANCES",
+        companyName: "VisionPlus Electronics Pvt Ltd",
+        purchaseDate: new Date("2026-09-10"),
+        purchaseAmount: 42990.0,
+        productName: "VisionPlus 55-inch QLED Smart TV",
+        status: "DRAFT_GENERATED",
+        priority: "HIGH",
+        createdAt: new Date(Date.now() - 3600000 * 48),
+        updatedAt: new Date(),
+      }
+    );
 
     this.complaintEvents.push(
       {
@@ -254,18 +278,47 @@ export class MemoryStore {
         newStatus: "SUBMITTED",
         description: "Consumer uploaded tax invoice and submitted dispute for legal notice drafting.",
         createdAt: new Date(),
+      },
+      {
+        id: uuid(),
+        complaintId: demoComplaintId,
+        actorId: demoConsumerId,
+        previousStatus: "DRAFT",
+        newStatus: "SUBMITTED",
+        description: "Dispute filed with purchase invoice and warranty details.",
+        createdAt: new Date(Date.now() - 3600000 * 24),
+      },
+      {
+        id: uuid(),
+        complaintId: demoComplaintId,
+        actorId: demoConsumerId,
+        previousStatus: "SUBMITTED",
+        newStatus: "DRAFT_GENERATED",
+        description: "Formal 15-day cure notice generated under Consumer Protection Act, 2019.",
+        createdAt: new Date(),
       }
     );
 
-    this.notifications.push({
-      id: uuid(),
-      userId: consumerId,
-      title: "Welcome to ResolveAI",
-      message: "Your consumer protection account is active. File disputes, upload invoices, or ask our Grounded AI Assistant.",
-      type: "SYSTEM",
-      readAt: null,
-      createdAt: new Date(),
-    });
+    this.notifications.push(
+      {
+        id: uuid(),
+        userId: consumerId,
+        title: "Welcome to ResolveAI",
+        message: "Your consumer protection account is active. File disputes, upload invoices, or ask our Grounded AI Assistant.",
+        type: "SYSTEM",
+        readAt: null,
+        createdAt: new Date(),
+      },
+      {
+        id: uuid(),
+        userId: demoConsumerId,
+        title: "Welcome to ResolveAI",
+        message: "Your demo consumer workspace is pre-loaded with a sample dispute so you can explore AI gap analysis and legal notice drafting.",
+        type: "SYSTEM",
+        readAt: null,
+        createdAt: new Date(),
+      }
+    );
   }
 
   // Model implementations

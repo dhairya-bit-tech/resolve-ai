@@ -25,9 +25,14 @@ export function createApp(): express.Application {
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
-  const localOrigin = `http://localhost:${config.port}`;
-  if (!allowedOrigins.includes(localOrigin)) {
-    allowedOrigins.push(localOrigin);
+  for (const candidate of [
+    `http://localhost:${config.port}`,
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+  ]) {
+    if (candidate && !allowedOrigins.includes(candidate)) {
+      allowedOrigins.push(candidate);
+    }
   }
 
   // Basic security and parsing middleware

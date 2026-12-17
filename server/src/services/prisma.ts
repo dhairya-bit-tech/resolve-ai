@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import { memoryStore } from "./memoryStore";
 
 declare global {
@@ -6,16 +6,31 @@ declare global {
   var prismaGlobal: any | undefined;
 }
 
-const rawPrisma =
-  globalThis.prismaGlobal ??
-  new PrismaClient({
-    log: ["error"],
-  });
+const shouldInitPrisma = Boolean(process.env.DATABASE_URL) && process.env.NETLIFY !== "true";
 
-let isPostgresAvailable: boolean | null = null;
+let rawPrisma: any = {};
+if (shouldInitPrisma) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { PrismaClient: RuntimePrismaClient } = require("@prisma/client");
+    rawPrisma =
+      globalThis.prismaGlobal ??
+      new RuntimePrismaClient({
+        log: ["error"],
+      });
+  } catch {
+    rawPrisma = {};
+  }
+}
+
+let isPostgresAvailable: boolean | null = shouldInitPrisma ? null : false;
 
 async function checkPostgres() {
   if (isPostgresAvailable !== null) return isPostgresAvailable;
+  if (!rawPrisma || typeof rawPrisma.$queryRaw !== "function") {
+    isPostgresAvailable = false;
+    return false;
+  }
   try {
     // Quick probe
     await rawPrisma.$queryRaw`SELECT 1`;

@@ -11,6 +11,11 @@ export class DocumentService {
   private documentQueue: Queue | null = null;
 
   constructor() {
+    const isServerlessWithoutRedis =
+      Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) && !process.env.REDIS_HOST;
+    if (isServerlessWithoutRedis) {
+      return;
+    }
     try {
       this.documentQueue = new Queue(QUEUE_NAMES.DOCUMENT_PROCESSING, {
         connection: {
